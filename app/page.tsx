@@ -1,33 +1,37 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
-import { Config, Result } from "@/lib/types";
-import { runGeneratedSQLQuery } from "./actions";
+import { Config, Result } from '@/lib/types';
+import {
+  generateChartConfig,
+  generateQuery,
+  runGeneratedSQLQuery,
+} from './actions';
 
-import { Header } from "@/components/header";
-import { QueryViewer } from "@/components/query-viewer";
-import { ProjectInfo } from "@/components/project-info";
-import { Results } from "@/components/results";
-import { Search } from "@/components/search";
-import { SuggestedQueries } from "@/components/suggested-queries";
+import { Header } from '@/components/header';
+import { QueryViewer } from '@/components/query-viewer';
+import { ProjectInfo } from '@/components/project-info';
+import { Results } from '@/components/results';
+import { Search } from '@/components/search';
+import { SuggestedQueries } from '@/components/suggested-queries';
+import { useEffect } from 'react';
 
 export default function Page() {
-  const [inputValue, setInputValue] = useState("");
+  const [inputValue, setInputValue] = useState('');
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(1);
 
-  const [activeQuery, setActiveQuery] = useState("");
+  const [activeQuery, setActiveQuery] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
   const [chartConfig, setChartConfig] = useState<Config | null>(null);
-
 
   const handleSubmit = async (suggestion?: string) => {
     clearExistingData();
@@ -35,20 +39,19 @@ export default function Page() {
     const question = suggestion ?? inputValue;
     if (inputValue.length === 0 && !suggestion) return;
 
-
     if (question.trim()) {
       setSubmitted(true);
     }
 
     setLoading(true);
     setLoadingStep(1);
-    setActiveQuery("");
+    setActiveQuery('');
 
     try {
-      const query = "TODO - IMPLEMENT ABOVE"; // placeholder value
+      const query = await generateQuery(question);
 
       if (query === undefined) {
-        toast.error("An error occurred. Please try again.");
+        toast.error('An error occurred. Please try again.');
         setLoading(false);
         return;
       }
@@ -61,9 +64,12 @@ export default function Page() {
       setResults(companies);
       setColumns(columns);
 
+      const { config } = await generateChartConfig(companies, question);
+      setChartConfig(config);
+
       setLoading(false);
     } catch (e) {
-      toast.error("An error occurred. Please try again.");
+      toast.error('An error occurred. Please try again.');
       setLoading(false);
     }
   };
@@ -73,12 +79,12 @@ export default function Page() {
     try {
       await handleSubmit(suggestion);
     } catch (e) {
-      toast.error("An error occurred. Please try again.");
+      toast.error('An error occurred. Please try again.');
     }
   };
 
   const clearExistingData = () => {
-    setActiveQuery("");
+    setActiveQuery('');
     setResults([]);
     setColumns([]);
     setChartConfig(null);
@@ -86,7 +92,7 @@ export default function Page() {
 
   const handleClear = () => {
     setSubmitted(false);
-    setInputValue("");
+    setInputValue('');
     clearExistingData();
   };
 
@@ -97,7 +103,7 @@ export default function Page() {
           className="bg-card rounded-xl sm:border sm:border-border flex-grow flex flex-col"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
         >
           <div className="p-6 sm:p-8 flex flex-col flex-grow">
             <Header handleClear={handleClear} />
@@ -136,8 +142,8 @@ export default function Page() {
                           <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" />
                           <p className="text-foreground">
                             {loadingStep === 1
-                              ? "Generating SQL query..."
-                              : "Running SQL query..."}
+                              ? 'Generating SQL query...'
+                              : 'Running SQL query...'}
                           </p>
                         </div>
                       ) : results.length === 0 ? (

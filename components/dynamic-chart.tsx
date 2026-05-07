@@ -97,7 +97,7 @@ export function DynamicChart({
             </YAxis>
             <ChartTooltip content={<ChartTooltipContent />} />
             {chartConfig.legend && <Legend />}
-            {chartConfig.yKeys.map((key, index) => (
+            {chartConfig.yKeys.map((key: string, index: number) => (
               <Bar
                 key={key}
                 dataKey={key}
@@ -141,7 +141,7 @@ export function DynamicChart({
             <ChartTooltip content={<ChartTooltipContent />} />
             {chartConfig.legend && <Legend />}
             {useTransformedData
-              ? lineFields.map((key, index) => (
+              ? lineFields.map((key: string, index: number) => (
                   <Line
                     key={key}
                     type="monotone"
@@ -149,7 +149,7 @@ export function DynamicChart({
                     stroke={colors[index % colors.length]}
                   />
                 ))
-              : chartConfig.yKeys.map((key, index) => (
+              : chartConfig.yKeys.map((key: string, index: number) => (
                   <Line
                     key={key}
                     type="monotone"
@@ -167,7 +167,7 @@ export function DynamicChart({
             <YAxis />
             <ChartTooltip content={<ChartTooltipContent />} />
             {chartConfig.legend && <Legend />}
-            {chartConfig.yKeys.map((key, index) => (
+            {chartConfig.yKeys.map((key: string, index: number) => (
               <Area
                 key={key}
                 type="monotone"
@@ -211,7 +211,7 @@ export function DynamicChart({
       {chartConfig && chartData.length > 0 && (
         <ChartContainer
           config={chartConfig.yKeys.reduce(
-            (acc, key, index) => {
+            (acc: Record<string, { label: string; color: string }>, key: string, index: number) => {
               acc[key] = {
                 label: key,
                 color: colors[index % colors.length],

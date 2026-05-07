@@ -33,10 +33,10 @@ export function transformDataForMultiLineChart(
   // console.log("X-axis values:", xAxisValues);
   // console.log("Line categories:", lineCategories);
 
-  const transformedData: TransformedDataPoint[] = xAxisValues.map(xValue => {
+  const transformedData: TransformedDataPoint[] = xAxisValues.map((xValue: string) => {
     const dataPoint: TransformedDataPoint = { [xAxisField]: xValue };
-    lineCategories?.forEach(category => {
-      const matchingItem = data.find(item =>
+    lineCategories?.forEach((category: string) => {
+      const matchingItem = data.find((item: InputDataPoint) =>
         String(item[xAxisField]) === xValue && String(item[lineField]) === category
       );
       dataPoint[category] = matchingItem ? matchingItem[measurementColumn ?? ""] : null;
